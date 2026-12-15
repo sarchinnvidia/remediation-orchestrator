@@ -128,11 +128,20 @@ class ReleaseNotesTest(unittest.TestCase):
     def test_early_candidate_without_notes_still_starts_checks(self):
         tag, sha = self.candidate(notes=None)
         self.assertEqual(release.check_candidate(self.api, tag)["sha"], sha)
-        self.assertEqual(len(self.api.requests), 7)
-        for method, path, payload in self.api.requests:
+        *checks, publication = self.api.requests
+        self.assertEqual(len(checks), 7)
+        for method, path, payload in checks:
             self.assertEqual(method, "POST")
             self.assertTrue(path.endswith("/dispatches"))
             self.assertEqual(payload, {"ref": tag})
+        self.assertEqual(
+            publication,
+            (
+                "POST",
+                "/actions/workflows/dsx-publish.yml/dispatches",
+                {"ref": "main", "inputs": {"tag": tag, "sha": sha}},
+            ),
+        )
         self.assertIsNone(self.api.ref("tags/v1.2.0"))
 
     def test_candidate_checks_reject_invalid_notes_before_dispatch(self):

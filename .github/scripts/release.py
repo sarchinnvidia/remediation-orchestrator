@@ -175,6 +175,14 @@ def check_candidate(api, tag):
         "codeql.yml",
     ):
         api.request("POST", f"/actions/workflows/{workflow}/dispatches", {"ref": tag})
+    # Both the first candidate and backports come through this helper. Tags
+    # created with GITHUB_TOKEN do not start another push workflow.
+    if version != "0.0.0":
+        api.request(
+            "POST",
+            "/actions/workflows/dsx-publish.yml/dispatches",
+            {"ref": "main", "inputs": {"tag": tag, "sha": result["sha"]}},
+        )
     return result
 
 

@@ -939,6 +939,7 @@ type Module struct {
 	recordSniffTickSummaryFn                   temporalutil.ExecuteActivityFunc[sniff.RecordTickSummaryArgs, sniff.RecordTickSummaryResult]
 
 	// pipeline store activities
+	phaseResetDomainsFn                         temporalutil.ExecuteActivityFunc[[]string, phaseResetMembership]
 	processPendingPhaseResetsFn                 temporalutil.ExecuteActivityFunc[pipeline.ProcessPendingPhaseResetsArgs, pipeline.ProcessPendingPhaseResetsResult]
 	getOrCreatePipelineRunFn                    temporalutil.ExecuteActivityFunc[pipeline.GetOrCreatePipelineRunActivityArgs, pipeline.GetOrCreatePipelineRunResult]
 	registerPipelineFn                          temporalutil.ExecuteActivityFunc[pipeline.RegisterPipelineArgs, pipeline.RegisterPipelineResult]
@@ -1705,6 +1706,7 @@ func NewModule(
 	// register pipeline store activities
 	resetTimeout := temporalutil.DefaultSlowTimeout
 	resetTimeout.HeartbeatTimeout = time.Minute
+	hm.phaseResetDomainsFn = temporalutil.RegisterActivity(w, "screentest", "phase_reset_domains", ha.phaseResetDomains, temporalutil.DefaultFastTimeout)
 	hm.processPendingPhaseResetsFn = temporalutil.RegisterActivity(w, "screentest", "process_pending_phase_resets", pipelineActivities.ProcessPendingPhaseResets, resetTimeout)
 	hm.getOrCreatePipelineRunFn = temporalutil.RegisterActivity(w, "screentest", "get_or_create_pipeline_run",
 		pipelineActivities.GetOrCreatePipelineRun, temporalutil.DefaultFastTimeout)

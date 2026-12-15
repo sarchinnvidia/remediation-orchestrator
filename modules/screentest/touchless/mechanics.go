@@ -222,6 +222,7 @@ type ScreenTestCapability interface {
 	// GetOrCreatePipelineRun mints or resolves the run id a tick's primitives
 	// record and notify under
 	GetOrCreatePipelineRun(ctx workflow.Context, scope pipeline.ResolvedScope) (int64, error)
+	ProcessPendingPhaseResets(ctx workflow.Context, scope pipeline.ResolvedScope, runID int64, spec []byte) error
 
 	// ResetPhaseTest clears a phase's test for a grouping unit; the wrapper owns attribution and the clock
 	ResetPhaseTest(ctx workflow.Context, scope pipeline.ResolvedScope, req ResetPhaseTestRequest) error
@@ -839,6 +840,8 @@ const (
 	// a live tick registers its pipeline and spec before any other effect,
 	// and every tick's runs carry the spec's name as their tag
 	pipelineRegistrationChangeID = "touchless_pipeline_registration"
+	// Pre-reset histories go directly from preflight to reading the snapshot.
+	phaseResetRequestsChangeID = "touchless_phase_reset_requests"
 	// a phase's observation records and its receipts each ride one write
 	// across all groups instead of one write per group
 	phaseWideRecordsChangeID = "touchless_phase_wide_records"

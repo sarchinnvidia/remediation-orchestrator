@@ -98,6 +98,10 @@ func (l *screentestLauncher) GetOrCreatePipelineRun(ctx workflow.Context, scope 
 	return l.screentest.GetOrCreatePipelineRun(ctx, scope.Scope())
 }
 
+func (l *screentestLauncher) ProcessPendingPhaseResets(ctx workflow.Context, scope pipeline.ResolvedScope, runID int64, spec []byte) error {
+	return l.screentest.ProcessPendingPhaseResets(ctx, scope.Scope(), runID, spec)
+}
+
 // Launch dispatches with the plan's launch floor: a gate verdict below it
 // is refused whole, naming the blocked nodes, and resolves on a later tick;
 // at or above it, the gate's accepted set launches and the outcome names it

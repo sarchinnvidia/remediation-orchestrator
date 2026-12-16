@@ -2720,7 +2720,7 @@ func NormalizePipelineEligibleNodesFilterForAppend(nodeIDFilter string) (string,
 // ExpandPipelineEligibleNodeFilter validates and expands Slurm node-list
 // syntax. The bool return reports whether nodeIDFilter used node-list syntax,
 // which lets callers distinguish a single literal hostname from a parsed list
-func ExpandPipelineEligibleNodeFilter(nodeIDFilter string) ([]string, bool, error) {
+func ExpandPipelineEligibleNodeFilter(nodeIDFilter string, opts ...slurmutil.NodeListOption) ([]string, bool, error) {
 	filter := strings.TrimSpace(nodeIDFilter)
 	if filter == "" {
 		return nil, false, nil
@@ -2730,7 +2730,7 @@ func ExpandPipelineEligibleNodeFilter(nodeIDFilter string) ([]string, bool, erro
 		return []string{filter}, false, nil
 	}
 
-	seq, err := slurmutil.EnumerateNodeList(filter)
+	seq, err := slurmutil.EnumerateNodeList(filter, opts...)
 	if err != nil {
 		return nil, true, err
 	}
